@@ -1,9 +1,10 @@
-﻿import 'dotenv/config';
+import 'dotenv/config';
 import express from 'express';
 import { Resend } from 'resend';
+import path from 'node:path';
 
 const app = express();
-const PORT = 3001;
+const PORT = Number(process.env.PORT) || 3001;
 
 app.use(express.json({ limit: '10kb' }));
 
@@ -74,6 +75,14 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
+
+// Serve the production React frontend
+app.use(express.static(path.resolve(process.cwd(), 'dist')));
+
+// Handle frontend routes
+app.get('*', (_req, res) => {
+  res.sendFile(path.resolve(process.cwd(), 'dist', 'index.html'));
+});
 app.listen(PORT, () => {
   console.log(`Portfolio API running at http://localhost:${PORT}`);
 });
