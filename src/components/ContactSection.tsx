@@ -196,7 +196,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
               Resume &amp; Contact
             </span>
             <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface dark:text-dark-on-surface">
-              LetÃ¢â‚¬â„¢s Connect
+              Let's Connect
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Open to campus placement opportunities, software engineering internships, and international graduate engineering roles.
@@ -211,7 +211,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
                   Curriculum Vitae / Resume
                 </h3>
                 <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Software Engineer Ã‚Â· B.Tech 2027
+                  Software Engineer · B.Tech 2027
                 </p>
               </div>
               <FileText
