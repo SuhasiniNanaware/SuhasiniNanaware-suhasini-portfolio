@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth scroll-pt-20">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Suhasini Nanaware | Software Engineer &amp; Full-Stack Developer</title>
+    <meta
+      name="description"
+      content="Explore the portfolio of Suhasini Nanaware, a Software &amp; Mobile Application Development engineering student with internship experience and projects in full-stack development, Java, backend APIs and AI-integrated applications."
+    />
+    <meta property="og:title" content="Suhasini Nanaware | Software Engineer &amp; Full-Stack Developer" />
+    <meta
+      property="og:description"
+      content="Explore the portfolio of Suhasini Nanaware, a Software &amp; Mobile Application Development engineering student with internship experience and projects in full-stack development, Java, backend APIs and AI-integrated applications."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&family=Space+Grotesk:wght@500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('sn-portfolio-theme');
+          if (saved !== 'light') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container dark:selection:bg-dark-secondary-container dark:selection:text-dark-on-secondary-container">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
