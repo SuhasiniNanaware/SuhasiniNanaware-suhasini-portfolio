@@ -53,6 +53,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
   });
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [feedback, setFeedback] = useState<FeedbackState>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedMessage, setCopiedMessage] = useState(false);
   const [isDownloadingResume, setIsDownloadingResume] = useState(false);
@@ -107,7 +108,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -131,31 +132,55 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
       const firstKey = (['fullName', 'email', 'subject', 'message'] as const).find(
         (key) => nextErrors[key]
       );
-      if (firstKey) {
-        const el = document.getElementById(`contact-${firstKey}`);
-        el?.focus();
-      }
+      if (firstKey) document.getElementById(`contact-${firstKey}`)?.focus();
       return;
     }
 
-    const fullName = form.fullName.trim();
-    const email = form.email.trim();
-    const subject = form.subject.trim();
-    const message = form.message.trim();
-
-    const plainBody = `From: ${fullName} <${email}>\n\n${message}`;
-    const mailtoHref = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(plainBody)}`;
-
+    setErrors({});
+    setFeedback(null);
+    setIsSubmitting(true);
     setCopiedMessage(false);
-    setFeedback({
-      type: 'info',
-      message:
-        'Your inquiry passed validation, but backend submission is not connected yet — no message was sent or stored. You can open it pre-filled in your email app or copy the text below.',
-      mailtoHref,
-      copyText: `Subject: ${subject}\n${plainBody}`,
-    });
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: form.fullName.trim(),
+          email: form.email.trim(),
+          subject: form.subject.trim(),
+          message: form.message.trim(),
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Unable to send your inquiry.');
+      }
+
+      setFeedback({
+        type: 'info',
+        message: 'Your inquiry was sent successfully! Thank you for reaching out.',
+      });
+
+      setForm({
+        fullName: '',
+        email: '',
+        subject: '',
+        message: '',
+      });
+    } catch (error) {
+      console.error('Contact submission failed:', error);
+      setFeedback({
+        type: 'error',
+        message: error instanceof Error
+          ? `${error.message} Please try again or contact me directly at ${PROFILE.email}.`
+          : `Unable to send your inquiry. Please contact me directly at ${PROFILE.email}.`,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const inputBaseClass =
@@ -171,7 +196,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
               Resume &amp; Contact
             </span>
             <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface dark:text-dark-on-surface">
-              Let’s Connect
+              LetÃ¢â‚¬â„¢s Connect
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Open to campus placement opportunities, software engineering internships, and international graduate engineering roles.
@@ -186,7 +211,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
                   Curriculum Vitae / Resume
                 </h3>
                 <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Software Engineer · B.Tech 2027
+                  Software Engineer Ã‚Â· B.Tech 2027
                 </p>
               </div>
               <FileText
@@ -210,7 +235,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
                     aria-hidden="true"
                   />
                 )}
-                <span>{isDownloadingResume ? 'Downloading…' : 'Download Resume'}</span>
+                <span>{isDownloadingResume ? 'DownloadingÃ¢â‚¬Â¦' : 'Download Resume'}</span>
               </a>
               <button
                 type="button"
@@ -467,16 +492,24 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
 
             <div className="flex items-center justify-end">
               <button
-                id="contact-submit-btn"
-                type="submit"
-                className="group inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container dark:hover:text-dark-on-primary-container hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-[transform,background-color] duration-state-change ease-state-change cursor-pointer"
-              >
-                <span className="font-body text-label-lg">Send Inquiry</span>
-                <Send
-                  className="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-state-change"
-                  aria-hidden="true"
-                />
-              </button>
+  id="contact-submit-btn"
+  type="submit"
+  disabled={isSubmitting}
+  aria-busy={isSubmitting}
+  className="group inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container dark:hover:text-dark-on-primary-container hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-[transform,background-color] duration-state-change ease-state-change cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+>
+  <span className="font-body text-label-lg">
+    {isSubmitting ? 'Sending Inquiry...' : 'Send Inquiry'}
+  </span>
+  {isSubmitting ? (
+    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+  ) : (
+    <Send
+      className="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-state-change"
+      aria-hidden="true"
+    />
+  )}
+</button>
             </div>
           </form>
         </div>
