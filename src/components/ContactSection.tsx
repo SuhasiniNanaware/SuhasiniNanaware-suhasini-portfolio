@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import {
   AlertCircle,
   Briefcase,
@@ -61,6 +61,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
 
   const handleResumeDownload = async (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
+
     if (isDownloadingResume) return;
     setIsDownloadingResume(true);
     setResumeDownloadError(null);
@@ -111,6 +112,9 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    const honeypot = new FormData(e.currentTarget).get('website');
+    if (honeypot) return;
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const nextErrors: InquiryErrors = {};
 
@@ -150,6 +154,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
           email: form.email.trim(),
           subject: form.subject.trim(),
           message: form.message.trim(),
+          website: honeypot,
         }),
       });
 
@@ -211,7 +216,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
                   Curriculum Vitae / Resume
                 </h3>
                 <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Software Engineer · B.Tech 2027
+                  Software Engineer Â· B.Tech 2027
                 </p>
               </div>
               <FileText
@@ -235,7 +240,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
                     aria-hidden="true"
                   />
                 )}
-                <span>{isDownloadingResume ? 'DownloadingÃ¢â‚¬Â¦' : 'Download Resume'}</span>
+                <span>{isDownloadingResume ? 'DownloadingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦' : 'Download Resume'}</span>
               </a>
               <button
                 type="button"
@@ -318,6 +323,7 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
             onSubmit={handleSubmit}
             className="p-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-md shadow-sm"
           >
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] opacity-0" style={{ position: 'absolute', left: '-9999px' }} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
               <label className="flex flex-col gap-gutter-xs w-full">
                 <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
@@ -517,3 +523,5 @@ export function ContactSection({ onViewResume }: ContactSectionProps) {
     </section>
   );
 }
+
+
